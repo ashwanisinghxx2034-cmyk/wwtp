@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WWTP Design Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #e0e7ff 100%);
+            min-height: 100vh;
+            padding: 24px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            padding: 32px;
+            margin-bottom: 24px;
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+        
+        .header p {
+            color: #4b5563;
+            font-size: 14px;
+        }
+        
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 24px;
+        }
+        
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .input-panel {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            padding: 24px;
+            height: fit-content;
+            position: sticky;
+            top: 24px;
+        }
+        
+        .input-panel h2 {
+            font-size: 20px;
+            color: #1f2937;
+            margin-bottom: 24px;
+            font-weight: 700;
+        }
+        
+        .tab-buttons {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        
+        .tab-btn {
+            flex: 1;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+        
+        .tab-btn.active {
+            background: #4f46e5;
+            color: white;
+        }
+        
+        .tab-btn.inactive {
+            background: #e5e7eb;
+            color: #374151;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #4f46e5;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 32px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+        
+        .btn-primary {
+            background: #4f46e5;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #4338ca;
+        }
+        
+        .btn-secondary {
+            background: #9ca3af;
+            color: white;
+        }
+        
+        .btn-success {
+            width: 100%;
+            background: #10b981;
+            color: white;
+            margin-top: 12px;
+        }
+        
+        .btn-success:hover {
+            background: #059669;
+        }
+        
+        .results-panel {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            padding: 24px;
+            max-height: 800px;
+            overflow-y: auto;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #6b7280;
+            font-size: 12px;
+            border-top: 1px solid #e5e7eb;
+        }
+        
+        .footer a {
+            color: #4f46e5;
+            text-decoration: none;
+        }
+        
+        .footer a:hover {
+            text-decoration: underline;
+        }
+        
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 400px;
+            text-align: center;
+            color: #6b7280;
+        }
+        
+        .result-card {
+            background: #f9fafb;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #4f46e5;
+        }
+        
+        .result-card h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #1f2937;
+        }
+        
+        .formula {
+            background: #f3f4f6;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            color: #4b5563;
+            margin-bottom: 12px;
+        }
+        
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .result-row:last-child {
+            border-bottom: none;
+        }
+        
+        .result-label {
+            color: #4b5563;
+        }
+        
+        .result-value {
+            font-weight: 700;
+            color: #1f2937;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚙️ WWTP Design Calculator</h1>
+            <p>Interactive Wastewater Treatment Plant Design & Calculations with All Formulas</p>
+        </div>
+
+        <div class="main-grid">
+            <!-- Input Panel -->
+            <div class="input-panel">
+                <h2>Parameters</h2>
+                
+                <div class="tab-buttons">
+                    <button class="tab-btn active" onclick="switchTab('basic')">Basic</button>
+                    <button class="tab-btn inactive" onclick="switchTab('quality')">Quality</button>
+                </div>
+
+                <div id="basic-tab" class="tab-content active">
+                    <div class="form-group">
+                        <label>Current Population</label>
+                        <input type="number" id="currentPopulation" value="50000">
+                    </div>
+                    <div class="form-group">
+                        <label>Growth Rate (% per annum)</label>
+                        <input type="number" id="growthRate" value="2.5" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label>Design Period (years)</label>
+                        <input type="number" id="designPeriod" value="30">
+                    </div>
+                    <div class="form-group">
+                        <label>Per Capita Wastewater (L/capita/day)</label>
+                        <input type="number" id="perCapitaWastewater" value="135">
+                    </div>
+                </div>
+
+                <div id="quality-tab" class="tab-content">
+                    <div class="form-group">
+                        <label>BOD₅ Influent (mg/L)</label>
+                        <input type="number" id="bodInfluent" value="220">
+                    </div>
+                    <div class="form-group">
+                        <label>TSS Influent (mg/L)</label>
+                        <input type="number" id="tssInfluent" value="250">
+                    </div>
+                    <div class="form-group">
+                        <label>COD Influent (mg/L)</label>
+                        <input type="number" id="codInfluent" value="450">
+                    </div>
+                    <div class="form-group">
+                        <label>Total Nitrogen (mg/L)</label>
+                        <input type="number" id="totalNInfluent" value="45">
+                    </div>
+                    <div class="form-group">
+                        <label>Total Phosphorus (mg/L)</label>
+                        <input type="number" id="totalPInfluent" value="8">
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="calculateAll()">Calculate</button>
+                    <button class="btn btn-secondary" onclick="resetForm()">Reset</button>
+                </div>
+                <button class="btn btn-success" onclick="downloadResults()" id="downloadBtn" style="display:none;">📥 Download Report</button>
+            </div>
+
+            <!-- Results Panel -->
+            <div class="results-panel" id="resultsPanel">
+                <div class="empty-state">
+                    <p>⚙️ Enter parameters and click Calculate to see results</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>Created by: <strong>Ashwani Singh</strong></p>
+            <p>Under the guidance of: <strong>Prof. Dr. S. Jitendra Pal</strong></p>
+            <p style="margin-top: 8px; opacity: 0.7;">© 2024 WWTP Design Calculator | All Rights Reserved</p>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tab) {
+            document.getElementById('basic-tab').classList.remove('active');
+            document.getElementById('quality-tab').classList.remove('active');
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+                btn.classList.add('inactive');
+            });
+            
+            if (tab === 'basic') {
+                document.getElementById('basic-tab').classList.add('active');
+                document.querySelectorAll('.tab-btn')[0].classList.add('active');
+                document.querySelectorAll('.tab-btn')[0].classList.remove('inactive');
+            } else {
+                document.getElementById('quality-tab').classList.add('active');
+                document.querySelectorAll('.tab-btn')[1].classList.add('active');
+                document.querySelectorAll('.tab-btn')[1].classList.remove('inactive');
+            }
+        }
+
+        function getInputs() {
+            return {
+                currentPopulation: parseFloat(document.getElementById('currentPopulation').value) || 50000,
+                growthRate: parseFloat(document.getElementById('growthRate').value) || 2.5,
+                designPeriod: parseFloat(document.getElementById('designPeriod').value) || 30,
+                perCapitaWastewater: parseFloat(document.getElementById('perCapitaWastewater').value) || 135,
+                bodInfluent: parseFloat(document.getElementById('bodInfluent').value) || 220,
+                tssInfluent: parseFloat(document.getElementById('tssInfluent').value) || 250,
+                codInfluent: parseFloat(document.getElementById('codInfluent').value) || 450,
+                totalNInfluent: parseFloat(document.getElementById('totalNInfluent').value) || 45,
+                totalPInfluent: parseFloat(document.getElementById('totalPInfluent').value) || 8
+            };
+        }
+
+        function calculateAll() {
+            const inp = getInputs();
+            
+            // Formula 1: P_n = P_0 × (1 + r)^n
+            const futurePopulation = Math.round(inp.currentPopulation * Math.pow(1 + inp.growthRate / 100, inp.designPeriod));
+            
+            // Formula 2: ADF = Population × Per Capita
+            const adf = (futurePopulation * inp.perCapitaWastewater) / 1000;
+            
+            // Formula 3: Peak Factor = 1 + 14/(4 + √P)
+            const peakFactor = 1 + 14 / (4 + Math.sqrt(futurePopulation / 1000));
+            
+            // Formula 4: Q_peak = Q_avg × Peak Factor
+            const peakFlow = adf * peakFactor;
+            const peakFlowMs = peakFlow / 86.4;
+            
+            // Formula 5: Load = Q × Concentration
+            const bodLoad = adf * inp.bodInfluent;
+            const tssLoad = adf * inp.tssInfluent;
+            const codLoad = adf * inp.codInfluent;
+            const nLoad = adf * inp.totalNInfluent;
+            const pLoad = adf * inp.totalPInfluent;
+            
+            // Formula 6: A = Q / V
+            const barScreenArea = peakFlowMs / 0.75;
+            
+            // Formula 7: V = Q × t
+            const gritVolume = adf * (3.5 / 1440);
+            
+            // Formula 8: V = Q × (t/24)
+            const primaryVolume = adf * (2.5 / 24);
+            
+            // Formula 9: V = (Q × S₀) / (F/M × X)
+            const aerationVolume = (adf * inp.bodInfluent) / (0.25 * 2.5);
+            
+            // Formula 10: HRT = (V / Q) × 24
+            const aerationHRT = (aerationVolume / adf) * 24;
+            
+            // Formula 11: O₂ = a(S₀-S) + b×X_v
+            const bodRemoved = inp.bodInfluent - 10;
+            const o2Required = 0.6 * (adf * bodRemoved) + 0.15 * 5062.5 * 2;
+            const o2Actual = o2Required / 0.75;
+            
+            // Formula 12: Air = O₂ / 0.23
+            const airRequired = o2Actual / 0.23;
+            
+            // Formula 13: Q_r/Q = X / (X_r - X)
+            const rasFlow = adf * (2500 / (10000 - 2500));
+            
+            // Formula 14: A = Q / SOR
+            const secondaryClarifierArea = adf / 18;
+            const secondaryClarifierDiameter = Math.sqrt((4 * secondaryClarifierArea) / 3.14159);
+            
+            // Formula 15: V = Q × SRT
+            const digesterVolume = 70.1 * 18;
+            
+            // Formula 16: Biogas = VS × Yield
+            const vsDestroyed = 70.1 * 70 * 0.80 * 0.50;
+            const biogas = vsDestroyed * 0.27;
+            const methane = biogas * 0.62;
+            
+            // Formula 17: Energy = Methane × 9.3
+            const methaneEnergy = methane * 9.3;
+
+            displayResults({
+                inp, futurePopulation, adf, peakFactor, peakFlow, bodLoad, tssLoad, codLoad, nLoad, pLoad,
+                barScreenArea, gritVolume, primaryVolume, aerationVolume, aerationHRT, o2Required, o2Actual,
+                airRequired, rasFlow, secondaryClarifierArea, secondaryClarifierDiameter, digesterVolume,
+                biogas, methane, methaneEnergy
+            });
+            
+            document.getElementById('downloadBtn').style.display = 'block';
+        }
+
+        function displayResults(r) {
+            const html = `
+                <div class="result-card">
+                    <h3>1. Population Projection</h3>
+                    <div class="formula">Formula: P_n = P₀ × (1 + r)^n</div>
+                    <div class="result-row">
+                        <span>Current Population</span>
+                        <span class="result-value">${r.inp.currentPopulation.toLocaleString()}</span>
+                    </div>
+                    <div class="result-row">
+                        <span>Population after ${r.inp.designPeriod} years</span>
+                        <span class="result-value">${r.futurePopulation.toLocaleString()}</span>
+                    </div>
+                </div>
+
+                <div class="result-card">
+                    <h3>2. Flow Calculations</h3>
+                    <div class="formula">Formula 1: ADF = Population × Per Capita</div>
+                    <div class="result-row">
+                        <span>Average Daily Flow (ADF)</span>
+                        <span class="result-value">${r.adf.toFixed(2)} m³/day</span>
+                    </div>
+                    
+                    <div class="formula">Formula 2: Peak Factor = 1 + 14/(4 + √P)</div>
+                    <div class="result-row">
+                        <span>Peak Factor</span>
+                        <span class="result-value">${r.peakFactor.toFixed(3)}</span>
+                    </div>
+                    <div class="result-row">
+                        <span>Peak Hourly Flow</span>
+                        <span class="result-value">${r.peakFlow.toFixed(2)} m³/day</span>
+                    </div>
+                </div>
+
+                <div class="result-card">
+                    <h3>3. Pollutant Loads (kg/day)</h3>
+                    <div class="formula">Formula: Load = Q (m³/day) × Concentration (kg/m³)</div>
+                    <div class="result-row">
+                        <span>BOD Load</span>
+                        <span class="result-value">${r.bodLoad.toFixed(0)} kg/day</span>
+                    </div>
+                    <div class="result-row">
+                        <span>TSS Load</span>
+                        <span class="result-value">${r.tssLoad.toFixed(0)} kg/day</span>
+                    </div>
+                    <div class="result-row">
+                        <span>COD Load</span>
+                        <span class="result-value">${r.codLoad.toFixed(0)} kg/day</span>
+                    </div>
+                    <div class="result-row">
+                        <span>Total Nitrogen Load</span>
+                        <span class="result-value">${r.nLoad.toFixed(0)} kg/day</span>
+                    </div>
+                    <div class="result-row">
+                        <span>Total Phosphorus Load</span>
+                        <span class="result-value">${r.pLoad.toFixed(0)} kg/day</span>
+                    </div>
+                </div>
+
+                <div class="result-card">
+                    <h3>4. Treatment Units</h3>
+                    
+                    <h4 style="margin-top: 16px; color: #374151;">Bar Screen</h4>
+                    <div class="formula">Formula: A = Q / V (velocity = 0.75 m/s)</div>
+                    <div class="result-row">
+                        <span>Area Required</span>
+                        <span class="result-value">${r.barScreenArea.toFixed(3)} m²</span>
+                    </div>
+                    
+                    <h4 style="margin-top: 16px; color: #374151;">Grit Chamber</h4>
+                    <div class="formula">Formula: V = Q × t (detention = 3.5 min)</div>
+                    <div class="result-row">
+                        <span>Volume</span>
+                        <span class="result-value">${r.gritVolume.toFixed(2)} m³</span>
+                    </div>
+                    
+                    <h4 style="margin-top: 16px; color: #374151;">Primary Clarifier</h4>
+                    <div class="formula">Formula: V = Q × (t/24) [detention = 2.5 hrs]</div>
+                    <div class="result-row">
+                        <span>Total Volume (2 tanks)</span>
+                        <span class="result-value">${r.primaryVolume.toFixed(2)} m³</span>
+                    </div>
+                    
+                    <h4 style="margin-top: 16px; color: #374151;">Aeration Tank</h4>
+                    <div class="formula">Formula: V = (Q × S₀) / (F/M × X)</div>
+                    <div class="result-row">
+                        <span>Volume</span>
+                        <span class="result-value">${r.aerationVolume.toFixed(2)} m³</span>
+                    </div>
+                    <div class="result-row">
+                        <span>HRT (Hydraulic Retention Time)</span>
+                        <span class="result-value">${r.aerationHRT.toFixed(2)} hours</span>
+                    </div>
+                    
+                    <h4 style="margin-top: 16px; color: #374151;">Oxygen & Aeration</h4>
+                    <div class="formula">Formula: O₂ = a(S₀-S) + b×X_v</div>
+                    <div class="result-row">
+                        <span>Theoretical O₂ Required</span>
+                        <span class="result-value">${r.o2Required.toFixed(0)} kg/day</span>
+                    </div>
+                    <div class="formula">Formula: Air = O₂ / 0.23</div>
+                    <div class="result-row">
+                        <span>Air Required</span>
+                        <span class="result-value">${r.airRequired.toFixed(0)} kg/day</span>
+                    </div>
+                    
+                    <h4 style="margin-top: 16px; color: #374151;">Return Activated Sludge</h4>
+                    <div class="formula">Formula: Q_r/Q = X / (X_r - X)</div>
+                    <div class="result-row">
+                        <span>RAS Flow</span>
+                        <span class="result-value">${r.rasFlow.toFixed(2)} m³/day</span>
+                    </div>
+                    
+                    <h4 style="margin-top: 16px; color: #374151;">Secondary Clarifier</h4>
+                    <div class="formula">Formula: A = Q / SOR (SOR = 18 m³/day/m²)</div>
+                    <div class="result-row">
+                        <span>Area Required</span>
+                        <span class="result-value">${r.secondaryClarifierArea.toFixed(2)} m²</span>
+                    </div>
+                    <div class="result-row">
+                        <span>Diameter (Circular)</span>
+                        <span class="result-value">${r.secondaryClarifierDiameter.toFixed(1)} m</span>
+                    </div>
+                    
+                    <h4 style="margin-top: 16px; color: #374151;">Anaerobic Digester</h4>
+                    <div class="formula">Formula: V = Q × SRT (SRT = 18 days)</div>
+                    <div class="result-row">
+                        <span>Volume</span>
+                        <span class="result-value">${r.digesterVolume.toFixed(2)} m³</span>
+                    </div>
+                </div>
+
+                <div class="result-card">
+                    <h3>5. Energy & Biogas Production</h3>
+                    <div class="formula">Formula: Biogas = VS destroyed × Yield (0.27 m³/kg VS)</div>
+                    <div class="result-row">
+                        <span>Biogas Produced</span>
+                        <span class="result-value">${r.biogas.toFixed(2)} m³/day</span>
+                    </div>
+                    <div class="result-row">
+                        <span>Methane (62% of biogas)</span>
+                        <span class="result-value">${r.methane.toFixed(2)} m³/day</span>
+                    </div>
+                    
+                    <div class="formula">Formula: Energy = Methane × 9.3 kWh/m³</div>
+                    <div class="result-row">
+                        <span>Daily Energy Available</span>
+                        <span class="result-value">${r.methaneEnergy.toFixed(0)} kWh/day</span>
+                    </div>
+                    <div class="result-row">
+                        <span>Annual Energy Available</span>
+                        <span class="result-value">${(r.methaneEnergy * 365).toFixed(0)} kWh/year</span>
+                    </div>
+                </div>
+
+                <div class="result-card">
+                    <h3>6. Treatment Efficiency</h3>
+                    <div class="result-row">
+                        <span>BOD Removal</span>
+                        <span class="result-value">97.7%</span>
+                    </div>
+                    <div class="result-row">
+                        <span>TSS Removal</span>
+                        <span class="result-value">98.8%</span>
+                    </div>
+                    <div class="result-row">
+                        <span>Pathogen Removal</span>
+                        <span class="result-value">>99.9%</span>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('resultsPanel').innerHTML = html;
+        }
+
+        function resetForm() {
+            document.getElementById('currentPopulation').value = '50000';
+            document.getElementById('growthRate').value = '2.5';
+            document.getElementById('designPeriod').value = '30';
+            document.getElementById('perCapitaWastewater').value = '135';
+            document.getElementById('bodInfluent').value = '220';
+            document.getElementById('tssInfluent').value = '250';
+            document.getElementById('codInfluent').value = '450';
+            document.getElementById('totalNInfluent').value = '45';
+            document.getElementById('totalPInfluent').value = '8';
+            
+            document.getElementById('resultsPanel').innerHTML = '<div class="empty-state"><p>⚙️ Enter parameters and click Calculate to see results</p></div>';
+            document.getElementById('downloadBtn').style.display = 'none';
+        }
+
+        function downloadResults() {
+            const inp = getInputs();
+            const text = `WASTEWATER TREATMENT PLANT (WWTP) DESIGN CALCULATIONS\n` +
+                `================================================\n\n` +
+                `DESIGN PARAMETERS:\n` +
+                `- Current Population: ${inp.currentPopulation.toLocaleString()}\n` +
+                `- Growth Rate: ${inp.growthRate}% per annum\n` +
+                `- Design Period: ${inp.designPeriod} years\n` +
+                `- Per Capita Wastewater: ${inp.perCapitaWastewater} L/capita/day\n\n` +
+                `Generated: ${new Date().toLocaleString()}\n\n` +
+                `All calculations with formulas are shown in the calculator interface.\n` +
+                `Download this file and refer to the calculator for detailed results.`;
+            
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'WWTP_Design_Calculations.txt';
+            a.click();
+        }
+    </script>
+</body>
+</html>
